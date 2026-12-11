@@ -57,14 +57,14 @@ const compactFill = function (list, a) {
   };
   draw();
   list.querySelector(".agent-compact")?.remove();
-  list.querySelectorAll(".claude-cache, .claude-attribution").forEach((r) => r.remove());
+  list.querySelectorAll(".claude-cache, .claude-attribution, .claude-auto-connect").forEach((r) => r.remove());
   // every agent's row gives its place to this one (app.css .own-compact)
   list.classList.add("own-compact");
   const above = list.querySelector("#fullContextRow");
   above ? above.after(row) : list.append(row);
   if (kind === "claude") {
     const options = claudeOptions(list, a);
-    row.after(...claudeCacheRows(options), claudeAttributionRow(options));
+    row.after(...claudeCacheRows(options), claudeAttributionRow(options), claudeAutoConnectRow(options));
   }
   // every agent's values, and Codex's hints, change when that row is drawn
   const seen = new MutationObserver(() => row.isConnected ? draw() : seen.disconnect());
@@ -183,6 +183,40 @@ function claudeAttributionRow(options) {
       }, label, "sess-menu", "right");
     };
     val.replaceChildren(b);
+  };
+  draw();
+  options.watch(row, draw);
+  return row;
+}
+
+// Claude Code's automatic IDE connection is the environment variable
+// CLAUDE_CODE_AUTO_CONNECT_IDE in its settings.json (agent.ClaudeAutoConnectIDE):
+// Claude Code's own default connects from an IDE's integrated terminal and
+// not from an outside one; On also tries from an outside one, Off never
+// connects. The segment is the variable's three states, not a boolean, and
+// Default takes the variable out rather than writing a value.
+function claudeAutoConnectRow(options) {
+  const label = "Auto-connect to IDE";
+  const row = el("div", "row pref claude-auto-connect");
+  const who = el("div", "who"), val = el("div", "val");
+  const sub = el("div", "sub", "");
+  who.append(el("div", "name", t(label)), sub);
+  row.append(who, val);
+  let drawn;
+  const draw = () => {
+    const own = options.get();
+    const cur = own ? own.claudeAutoConnect || "default" : "";
+    if (cur === drawn) return;
+    drawn = cur;
+    sub.textContent = t(cur === "unknown"
+      ? "Claude Code's settings.json can't be read"
+      : "Claude Code's own default connects only from an IDE's terminal; On also tries from an outside one, Off never connects");
+    const box = segs([["default", t("Default")], ["on", t("On")], ["off", t("Off")]], cur, (v) => {
+      if (v === cur) return;
+      options.set("settings/claude-auto-connect", { value: v }, () => { if (row.isConnected) draw(); });
+    });
+    for (const b of box.querySelectorAll("button")) b.disabled = !cur || cur === "unknown";
+    val.replaceChildren(box);
   };
   draw();
   options.watch(row, draw);

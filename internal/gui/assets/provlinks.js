@@ -50,7 +50,7 @@ const lightWhen = (find, open) => {
 };
 // an agent's sheet's own rows, by the class compactFill gives them
 const SHEET_ROWS = {
-  claude: [["Prompt cache · main conversation", ".claude-cache", 0], ["Prompt cache · subagents", ".claude-cache", 1], ["Commit signature (Co-Authored-By)", ".claude-attribution", 0]],
+  claude: [["Prompt cache · main conversation", ".claude-cache", 0], ["Prompt cache · subagents", ".claude-cache", 1], ["Commit signature (Co-Authored-By)", ".claude-attribution", 0], ["Auto-connect to IDE", ".claude-auto-connect", 0]],
 };
 function sheetLinks(box) {
   const by = new Map();

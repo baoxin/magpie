@@ -796,6 +796,9 @@ type settingsJSON struct {
 	// ClaudeAttribution: whether Claude Code adds its Co-Authored-By trailer
 	// ("on", "off", or "custom" for the user's own text)
 	ClaudeAttribution string `json:"claudeAttribution,omitempty"`
+	// ClaudeAutoConnect: whether Claude Code connects to an IDE by itself
+	// ("default", "on", "off", or "unknown"; agent.ClaudeAutoConnectIDE)
+	ClaudeAutoConnect string `json:"claudeAutoConnect,omitempty"`
 	// the magpie model Codex's config runs, when its own window is no
 	// larger than Long conversations' threshold: Codex compacts it at 90%
 	// of that window (codexWindowUnder)
@@ -1131,6 +1134,7 @@ func settingsState() settingsJSON {
 	s.CodexCompactKeys = codexKeysText(agent.CodexCompactHeld(""))
 	s.ClaudeCache = claudeCacheState()
 	s.ClaudeAttribution = agent.ClaudeAttribution("")
+	s.ClaudeAutoConnect = agent.ClaudeAutoConnectIDE("")
 	s.CodexWindow = codexWindowUnder(s.Settings.ForAgent("codex"), agent.CodexModel(""))
 	s.WorkBuddy, s.WorkBuddyCheckins = provider.HasWorkBuddy(), provider.WorkBuddyCheckins()
 	s.Trae, s.TraeCheckins = provider.HasTrae(), provider.TraeCheckins()

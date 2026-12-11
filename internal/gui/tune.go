@@ -570,6 +570,26 @@ func tuneRoutes(mux *http.ServeMux) {
 		}
 		writeJSON(rw, settingsState())
 	})
+	// Claude Code's automatic IDE connection: default (Claude Code's own), on,
+	// or off (agent.ClaudeAutoConnectIDESet)
+	mux.HandleFunc("POST /api/settings/claude-auto-connect", func(rw http.ResponseWriter, r *http.Request) {
+		var in struct{ Agent, Value string }
+		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+			fail(rw, err)
+			return
+		}
+		if in.Agent != "" {
+			changeClaudeOptions(rw, in.Agent, func(options *agent.ClaudeSettings) error {
+				return options.SetAutoConnectIDE(in.Value)
+			})
+			return
+		}
+		if err := agent.ClaudeAutoConnectIDESet("", in.Value); err != nil {
+			fail(rw, err)
+			return
+		}
+		writeJSON(rw, settingsState())
+	})
 	// what Codex's config.toml sets before magpie, taken over on the
 	// user's click (agent.TuneTakeOver): Undo puts it back
 	mux.HandleFunc("POST /api/tune/takeover", func(rw http.ResponseWriter, r *http.Request) {
@@ -800,10 +820,11 @@ func claudeCacheValues(read func(string) (agent.TuneSetting, error)) []claudeCac
 type claudeOptionsJSON struct {
 	Cache       []claudeCacheJSON `json:"claudeCache"`
 	Attribution string            `json:"claudeAttribution"`
+	AutoConnect string            `json:"claudeAutoConnect"`
 }
 
 func claudeOptionsState(options *agent.ClaudeSettings) claudeOptionsJSON {
-	return claudeOptionsJSON{Cache: claudeCacheValues(options.Cache), Attribution: options.Attribution()}
+	return claudeOptionsJSON{Cache: claudeCacheValues(options.Cache), Attribution: options.Attribution(), AutoConnect: options.AutoConnectIDE()}
 }
 
 func claudeOptionsFor(id string) (*agent.ClaudeSettings, error) {
